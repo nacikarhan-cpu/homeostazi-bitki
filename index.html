@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biyoloji - Bitkilerde Homeostazi (Naci Karhan)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f0f4f8; }
+        
+        .hotspot-wrapper {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+
+        .hotspot {
+            width: 36px;
+            height: 36px;
+            border: 3px solid #fff;
+            border-radius: 50%;
+            cursor: pointer;
+            animation: pulse 2.5s infinite;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 800;
+            font-size: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .hotspot:hover {
+            transform: scale(1.15) rotate(5deg);
+            filter: brightness(1.1);
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 255, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+        }
+
+        .hotspot-info {
+            position: absolute;
+            left: 45px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 260px;
+            background: rgba(255, 255, 255, 0.98);
+            padding: 16px;
+            border-radius: 16px;
+            box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.2);
+            pointer-events: none;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-left: 8px solid;
+            z-index: 20;
+        }
+
+        .info-left .hotspot-info {
+            left: auto;
+            right: 45px;
+            border-left: none;
+            border-right: 8px solid;
+        }
+
+        .hotspot-wrapper.active .hotspot-info {
+            opacity: 1;
+            transform: translateY(-50%) translateX(10px);
+            pointer-events: auto;
+        }
+
+        .info-left.active .hotspot-info {
+            transform: translateY(-50%) translateX(-10px);
+        }
+
+        .fade-in { animation: fadeIn 0.6s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Yanlış Cevap Geri Bildirim Stili */
+        .feedback-shake { animation: shake 0.5s ease-in-out; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-emerald-800 text-white p-5 shadow-2xl flex justify-between items-center border-b-4 border-emerald-600">
+        <div class="flex items-center gap-3">
+            <div class="bg-white p-2 rounded-lg">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#065f46" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            </div>
+            <div>
+                <h1 class="text-xl font-extrabold tracking-tight">BİTKİLERDE HOMEOSTAZİ</h1>
+                <p class="text-xs font-semibold opacity-70 tracking-widest uppercase text-emerald-200">AYT Biyoloji</p>
+            </div>
+        </div>
+        <div id="timerDisplay" class="bg-emerald-900/50 border border-emerald-400/30 px-6 py-2 rounded-full font-mono text-xl hidden backdrop-blur-md text-white">
+            00:00
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex items-center justify-center p-6 relative">
+        
+        <!-- Ana Menü -->
+        <div id="mainMenu" class="text-center space-y-8 fade-in w-full max-w-lg">
+            <div class="bg-white p-10 rounded-3xl shadow-2xl border-b-8 border-emerald-600 overflow-hidden relative">
+                <div class="absolute top-0 left-0 w-full h-2 bg-emerald-500"></div>
+                <h2 class="text-3xl font-black text-emerald-900 mb-6">Biyoloji Keşif Alanı</h2>
+                <p class="text-gray-500 mb-10 text-lg leading-relaxed">Bitkilerin kuraklığa karşı kurduğu hormonal savunma hattını inceleyin.</p>
+                <div class="grid grid-cols-1 gap-5">
+                    <button onclick="showSection('exploration')" class="group bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-5 px-8 rounded-2xl shadow-xl transition-all hover:scale-[1.02] flex items-center justify-between">
+                        <span>1. BÖLÜM: İnteraktif Görsel</span>
+                        <svg class="w-6 h-6 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                    </button>
+                    <button onclick="showSection('quiz')" class="group bg-blue-600 hover:bg-blue-700 text-white font-bold py-5 px-8 rounded-2xl shadow-xl transition-all hover:scale-[1.02] flex items-center justify-between">
+                        <span>2. BÖLÜM: Kendini Dene</span>
+                        <svg class="w-6 h-6 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bölüm 1: Keşif (Hotspot) -->
+        <div id="exploration" class="hidden w-full max-w-4xl relative fade-in">
+            <div class="bg-white p-4 rounded-3xl shadow-2xl border-2 border-gray-100 relative">
+                <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-emerald-600 text-white px-6 py-2 rounded-full text-sm font-bold shadow-lg">
+                    Renkli Noktalara Dokunarak Süreci Keşfedin
+                </div>
+                
+                <div class="relative mt-4 rounded-2xl overflow-hidden border-4 border-emerald-50">
+                    <img src="222.png" id="homeostasisImg" alt="Bitkilerde Homeostazi" class="w-full h-auto block">
+                    <div id="hotspotContainer" class="absolute inset-0"></div>
+                </div>
+            </div>
+
+            <button onclick="showSection('mainMenu')" class="mt-8 mx-auto flex items-center gap-3 bg-white text-emerald-800 font-bold px-8 py-3 rounded-full shadow-lg hover:bg-emerald-50 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                Ana Menüye Dön
+            </button>
+        </div>
+
+        <!-- Bölüm 2: Quiz -->
+        <div id="quiz" class="hidden w-full max-w-2xl bg-white p-10 rounded-3xl shadow-2xl border-t-8 border-blue-600 fade-in">
+            <div id="questionContainer">
+                <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-100">
+                    <button onclick="showSection('mainMenu')" class="flex items-center gap-1 text-gray-400 hover:text-blue-600 font-bold transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                        Geri
+                    </button>
+                    <div class="text-center">
+                        <span class="text-xs font-black text-blue-400 uppercase tracking-tighter block">İlerleme</span>
+                        <span class="text-lg font-bold text-gray-800" id="qProgress">Soru 1 / 10</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs font-black text-emerald-400 uppercase tracking-tighter block">Başarı Puanı</span>
+                        <span class="text-lg font-bold text-emerald-600" id="currentScore">00</span>
+                    </div>
+                </div>
+                
+                <h3 id="questionText" class="text-xl font-bold text-gray-800 mb-8 leading-tight">...</h3>
+                <div id="optionsGrid" class="grid grid-cols-1 gap-4"></div>
+
+                <!-- Geri Bildirim Alanı -->
+                <div id="feedbackArea" class="hidden mt-8 p-6 rounded-2xl border-l-8 fade-in">
+                    <div class="flex items-start gap-4">
+                        <div id="feedbackIcon" class="text-2xl"></div>
+                        <div>
+                            <p id="feedbackTitle" class="font-black text-sm uppercase tracking-widest mb-1"></p>
+                            <p id="feedbackText" class="text-gray-700 text-sm font-medium leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <button id="nextBtn" class="mt-6 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-lg transition-all">Sıradaki Soru</button>
+                </div>
+            </div>
+
+            <div id="quizResult" class="hidden text-center space-y-8">
+                <div class="py-4">
+                    <div class="text-6xl mb-4">🧬</div>
+                    <h2 class="text-4xl font-black text-emerald-900">Sınav Analizi</h2>
+                </div>
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="bg-green-50 p-6 rounded-2xl border-2 border-green-100">
+                        <p class="text-gray-500 text-xs font-bold uppercase tracking-widest mb-2">Doğru</p>
+                        <p class="text-3xl font-black text-green-600" id="finalCorrect">0</p>
+                    </div>
+                    <div class="bg-blue-50 p-6 rounded-2xl border-2 border-blue-100">
+                        <p class="text-gray-500 text-xs font-bold uppercase tracking-widest mb-2">Puan</p>
+                        <p class="text-3xl font-black text-blue-600" id="finalScore">0</p>
+                    </div>
+                    <div class="bg-amber-50 p-6 rounded-2xl border-2 border-amber-100">
+                        <p class="text-gray-500 text-xs font-bold uppercase tracking-widest mb-2">Süre</p>
+                        <p class="text-3xl font-black text-amber-600" id="finalTime">00:00</p>
+                    </div>
+                </div>
+                <div class="bg-emerald-50 p-6 rounded-2xl border-l-8 border-emerald-500 text-left">
+                    <p class="font-bold text-emerald-800 mb-1">Naci Karhan'ın Notu:</p>
+                    <p id="evaluationMsg" class="text-gray-700 italic leading-relaxed"></p>
+                </div>
+                <div class="flex gap-4">
+                    <button onclick="restartQuiz()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-2xl shadow-xl transition-all transform hover:-translate-y-1">Tekrar Dene</button>
+                    <button onclick="showSection('mainMenu')" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-4 rounded-2xl transition-all">Ana Menü</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white p-6 border-t shadow-inner text-center">
+        <div class="flex justify-center items-center gap-2 mb-1">
+            <span class="h-px w-8 bg-gray-200"></span>
+            <p class="font-black text-emerald-900 tracking-tighter text-sm uppercase">Tasarım: Naci Karhan</p>
+            <span class="h-px w-8 bg-gray-200"></span>
+        </div>
+        <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">AYT Biyoloji • Homeostazi ve Adaptasyon Uygulaması</p>
+    </footer>
+
+    <script>
+        const hotspotsData = [
+            { label: "1. ALGILAMA: Kökler toprakta suyun azaldığını hisseder.", x: 186, y: 215, color: "#FFDE59" },
+            { label: "2. SENTEZ: Kök uçlarında Absisik Asit (ABA) hormonu sentezlenir.", x: 186, y: 440, color: "#38B6FF" },
+            { label: "3. İLETİM: ABA, Ksilem (Odun Boruları) üzerinden yapraklara taşınır.", x: 186, y: 670, color: "#E2A9F1" },
+            { label: "4. KOMUT: \"Vanaları Kapatın!\" emri Bekçi Hücrelerine ulaşır.", x: 186, y: 930, color: "#A6A6A6" }
+        ];
+
+        const quizData = [
+            { q: "Bitkilerde su stresi durumunda sentezlenen ve stomaların kapanmasını sağlayan 'stres hormonu' hangisidir?", a: ["Oksin", "Giberellin", "Absisik Asit (ABA)", "Sitokinin", "Etilen"], c: 2, e: "Absisik Asit (ABA), bitkinin su stresine karşı en temel kimyasal yanıtıdır ve 'vanaları kapatma' emrini verir." },
+            { q: "Kuraklık sinyali alan bir bitkide ABA hormonu öncelikle nerede sentezlenerek yapraklara taşınır?", a: ["Stoma hücreleri", "Kök uçları", "Meyve kabuğu", "Çiçek taç yaprakları", "Palizat parankiması"], c: 1, e: "ABA hormonu, su kıtlığını ilk hisseden yer olan kök uçlarında sentezlenir." },
+            { q: "ABA hormonu yapraklara hangi iletim dokusu elemanı ile taşınır?", a: ["Ksilem (Odun Borusu)", "Floem (Soymuk Borusu)", "Kambiyum", "Epidermis", "Korteks"], c: 0, e: "Su ve minerallerin taşındığı Ksilem yoluyla hızlıca yapraklara ulaşır." },
+            { q: "CAM bitkilerinin (örn: Kaktüs) kuraklığa karşı en temel adaptasyonu hangisidir?", a: ["Gündüz stomaları açıp gece kapatmak", "Gece stomaları açıp CO2 depolamak", "Yaprak yüzeyini genişletmek", "Tuz depolayarak su çekmek", "Kütikula tabakasını inceltmek"], c: 1, e: "CAM bitkileri, gündüz sıcağında su kaybetmemek için stomalarını gece açar ve CO2 depolar." },
+            { q: "Tuzcul (Halofit) bitkilerin yüksek osmotik basınca karşı geliştirdiği strateji nedir?", a: ["Tuzu kofullarda depolayarak su kaybını önlemek", "Yapraklarını dökerek su kaybetmek", "Kök emici tüylerini yok etmek", "Fotosentezi durdurmak", "Stomaları sürekli açık tutmak"], c: 0, e: "Halofitler tuzu kofullarda hapsederek hücre içi osmotik basıncı dengeler ve su emmeye devam eder." },
+            { q: "Fizyolojik kuraklık kavramı neyi ifade eder?", a: ["Toprakta hiç su olmaması", "Bitkinin terleme yapamaması", "Toprakta su olmasına rağmen yüksek tuz nedeniyle suyun alınamaması", "Köklerin çürümesi", "Yaprakların fotosentez yapamaması"], c: 2, e: "Toprakta su olsa bile tuzun suyu tutması nedeniyle bitkinin bu suyu çekememesine fizyolojik kuraklık denir." },
+            { q: "ABA hormonu etkisiyle bekçi hücrelerinde gerçekleşen olayların sırası hangisinde doğrudur?", a: ["Turgor artışı -> Stoma açılması", "Turgor düşüşü -> Stoma kapanması", "Osmoz durması -> Glikoz sentezi", "Nişasta sentezi -> Turgor artışı", "Potasyum girişi -> Su girişi"], c: 1, e: "ABA etkisiyle hücreden K+ iyonları çıkar, su dışarı sızar, turgor düşer ve stoma kapanır." },
+            { q: "Kurak ortam bitkilerinde hangisinin görülmesi beklenmez?", a: ["Kalın kütikula", "Küçük yaprak ayası", "Derine inen kazık kök", "Yüzeyde ve çok sayıda stoma", "Tüylü yaprak yüzeyi"], c: 3, e: "Kurak ortam bitkilerinde stomalar derinlerde, az sayıda ve genellikle alt yüzeyde bulunur." },
+            { q: "Köklerden gelen 'Vanaları Kapatın' komutunun (ABA) nihai hedefi neresidir?", a: ["Meristem doku", "Bekçi (Kilit) hücreleri", "Kambiyum tabakası", "Öz bölgesi", "Emici tüyler"], c: 1, e: "ABA doğrudan stomaların açılıp kapanmasını kontrol eden bekçi (kilit) hücrelerini hedefler." },
+            { q: "Biyolojide 'iç denge' anlamına gelen ve bitkilerin su stresine karşı korumaya çalıştığı durum nedir?", a: ["Metabolizma", "Homeostazi", "Anabolizma", "Mutasyon", "Varyasyon"], c: 1, e: "Homeostazi, tüm canlıların kararlı bir iç denge sağlama çabasıdır." }
+        ];
+
+        let currentQuestion = 0, score = 0, timerSeconds = 0, timerInterval;
+
+        const playSound = (freq) => {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator(), gain = ctx.createGain();
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.frequency.setValueAtTime(freq, ctx.currentTime);
+            gain.gain.setValueAtTime(0.1, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+            osc.start(); osc.stop(ctx.currentTime + 0.3);
+        };
+
+        function showSection(id) {
+            document.querySelectorAll('main > div').forEach(d => d.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            if (id === 'quiz') startQuiz();
+            else if (id === 'exploration') initHotspots();
+            else stopTimer();
+        }
+
+        function startTimer() {
+            timerSeconds = 0;
+            document.getElementById('timerDisplay').classList.remove('hidden');
+            timerInterval = setInterval(() => {
+                timerSeconds++;
+                const mins = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+                const secs = (timerSeconds % 60).toString().padStart(2, '0');
+                document.getElementById('timerDisplay').innerText = `${mins}:${secs}`;
+            }, 1000);
+        }
+
+        function stopTimer() { clearInterval(timerInterval); document.getElementById('timerDisplay').classList.add('hidden'); }
+
+        function initHotspots() {
+            const container = document.getElementById('hotspotContainer');
+            const img = document.getElementById('homeostasisImg');
+            const render = () => {
+                container.innerHTML = '';
+                hotspotsData.forEach((point, index) => {
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'hotspot-wrapper';
+                    const posX = (point.x / 635) * 100;
+                    const posY = (point.y / 1000) * 100;
+                    if (posX > 65) wrapper.classList.add('info-left');
+                    wrapper.style.left = posX + '%';
+                    wrapper.style.top = posY + '%';
+                    wrapper.innerHTML = `
+                        <div class="hotspot" style="background-color: ${point.color}">${index + 1}</div>
+                        <div class="hotspot-info" style="border-color: ${point.color}">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="w-3 h-3 rounded-full" style="background-color: ${point.color}"></span>
+                                <h4 class="font-black text-xs uppercase tracking-widest" style="color: ${point.color}">ADIM ${index + 1}</h4>
+                            </div>
+                            <p class="text-xs text-gray-700 leading-relaxed font-bold">${point.label}</p>
+                        </div>
+                    `;
+                    wrapper.onclick = (e) => {
+                        e.stopPropagation();
+                        const wasActive = wrapper.classList.contains('active');
+                        document.querySelectorAll('.hotspot-wrapper').forEach(w => w.classList.remove('active'));
+                        if (!wasActive) { wrapper.classList.add('active'); playSound(600 + (index * 100)); }
+                    };
+                    container.appendChild(wrapper);
+                });
+            };
+            if (img.complete) render(); else img.onload = render;
+            document.getElementById('exploration').onclick = () => {
+                document.querySelectorAll('.hotspot-wrapper').forEach(w => w.classList.remove('active'));
+            };
+        }
+
+        function startQuiz() {
+            currentQuestion = 0; score = 0;
+            document.getElementById('questionContainer').classList.remove('hidden');
+            document.getElementById('quizResult').classList.add('hidden');
+            document.getElementById('feedbackArea').classList.add('hidden');
+            startTimer();
+            loadQuestion();
+        }
+
+        function restartQuiz() { startQuiz(); }
+
+        function loadQuestion() {
+            const q = quizData[currentQuestion];
+            document.getElementById('qProgress').innerText = `Soru ${currentQuestion + 1} / 10`;
+            document.getElementById('currentScore').innerText = score.toString().padStart(2, '0');
+            document.getElementById('questionText').innerText = q.q;
+            document.getElementById('feedbackArea').classList.add('hidden');
+            
+            const grid = document.getElementById('optionsGrid');
+            grid.innerHTML = '';
+            q.a.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "text-left p-5 rounded-2xl border-2 border-gray-100 hover:border-blue-400 hover:bg-blue-50 transition-all duration-200 font-bold text-gray-700 bg-white shadow-sm flex items-center gap-4 group";
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-xs group-hover:bg-blue-100 transition-colors">${String.fromCharCode(65+idx)}</span>
+                    <span class="flex-1">${opt}</span>
+                `;
+                btn.onclick = () => checkAnswer(idx, btn);
+                grid.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(idx, btn) {
+            const correctIdx = quizData[currentQuestion].c;
+            const buttons = document.getElementById('optionsGrid').children;
+            const feedbackArea = document.getElementById('feedbackArea');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const feedbackText = document.getElementById('feedbackText');
+            const feedbackIcon = document.getElementById('feedbackIcon');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            // Tüm seçenekleri devre dışı bırak
+            for (let b of buttons) b.disabled = true;
+
+            feedbackArea.classList.remove('hidden');
+            
+            if (idx === correctIdx) {
+                btn.classList.replace('border-gray-100', 'border-green-500');
+                btn.classList.add('bg-green-50');
+                btn.querySelector('span').classList.replace('bg-gray-100', 'bg-green-500');
+                btn.querySelector('span').classList.add('text-white');
+                
+                score += 10;
+                playSound(880);
+
+                feedbackArea.classList.add('bg-green-50', 'border-green-500');
+                feedbackArea.classList.remove('bg-red-50', 'border-red-500');
+                feedbackTitle.innerText = "Tebrikler, Doğru Cevap!";
+                feedbackTitle.className = "font-black text-sm uppercase tracking-widest mb-1 text-green-700";
+                feedbackIcon.innerText = "✅";
+                feedbackText.innerText = quizData[currentQuestion].e;
+                
+                // Doğru cevapta otomatik geçiş yapabiliriz veya butona bastırabiliriz
+                setTimeout(() => {
+                    goToNext();
+                }, 2000);
+            } else {
+                btn.classList.replace('border-gray-100', 'border-red-500');
+                btn.classList.add('bg-red-50', 'feedback-shake');
+                buttons[correctIdx].classList.replace('border-gray-100', 'border-green-500');
+                buttons[correctIdx].classList.add('bg-green-50');
+                
+                playSound(220);
+
+                feedbackArea.classList.add('bg-red-50', 'border-red-500');
+                feedbackArea.classList.remove('bg-green-50', 'border-green-500');
+                feedbackTitle.innerText = "Dikkat! Doğru Cevap: " + String.fromCharCode(65+correctIdx);
+                feedbackTitle.className = "font-black text-sm uppercase tracking-widest mb-1 text-red-700";
+                feedbackIcon.innerText = "💡";
+                feedbackText.innerText = quizData[currentQuestion].e;
+                
+                // Yanlış cevapta butonu göster
+                nextBtn.onclick = () => goToNext();
+            }
+        }
+
+        function goToNext() {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) loadQuestion();
+            else finishQuiz();
+        }
+
+        function finishQuiz() {
+            stopTimer();
+            document.getElementById('questionContainer').classList.add('hidden');
+            document.getElementById('quizResult').classList.remove('hidden');
+            document.getElementById('finalCorrect').innerText = score / 10;
+            document.getElementById('finalScore').innerText = score;
+            document.getElementById('finalTime').innerText = document.getElementById('timerDisplay').innerText;
+            
+            let eval = score === 100 ? "Mükemmel! Naci Karhan hocandan tam puan aldın. Bitkiler seninle gurur duyuyor!" :
+                       score >= 70 ? "Harika bir performans. Homeostazi mekanizmalarına hakimsin." :
+                       score >= 40 ? "Güzel bir gelişim alanı var. Geri bildirimleri tekrar inceleyip başarıya ulaşabilirsin." :
+                       "Vazgeçmek yok! Biyoloji sabır işidir. Yanlış yaptığın soruların açıklamalarını tekrar oku.";
+            document.getElementById('evaluationMsg').innerText = eval;
+        }
+    </script>
+</body>
+</html>
